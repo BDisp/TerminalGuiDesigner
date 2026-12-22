@@ -29,6 +29,16 @@ jobs:
           --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings
           --results-directory tests/TestResults
 
+      - name: Generate HTML coverage report
+        run: dotnet msbuild tests/UnitTests.csproj -t:CoverageReport -p:TargetFramework=net11.0
+
+      - name: Upload HTML coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: tests/TestResults/html/
+          if-no-files-found: error
+
       - name: Pack
         if: github.event_name == 'push' && !github.event.deleted && startsWith(github.ref, 'refs/tags/v') && github.repository == 'tui-cs/TerminalGuiDesigner'
         run: dotnet pack src/TerminalGuiDesigner.csproj --configuration Debug --no-build --output ./nupkg
